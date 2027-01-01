@@ -1,1 +1,4 @@
+User-agent: *
+Allow: /
 
+Sitemap: https://JeanGhoulL456.github.io/Compre-sem-pensar/sitemap.xml
