@@ -1,1 +1,18 @@
-
+{
+  "name": "Compre sem pensar",
+  "short_name": "CompreSemPensar",
+  "description": "Loja simples de compras seguras a custo baixo para comprar sem pensar.",
+  "start_url": "/Compre-sem-pensar/",
+  "scope": "/Compre-sem-pensar/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/891/891462.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
