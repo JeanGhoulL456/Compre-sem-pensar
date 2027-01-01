@@ -2,261 +2,461 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compre sem pensar</title>
-  <meta name="description" content="Achados rápidos e diretos no celular com galeria de fotos, carrinho persistente e Pix." />
-  <meta name="theme-color" content="#0b1220" />
-  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Compre sem pensar — Reels Store</title>
+  <meta name="description" content="PWA de compras em formato Reels: deslize, descubra achados e compre sem pensar." />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://JeanGhoulL456.github.io/Compre-sem-pensar/" />
+  <meta property="og:title" content="Compre sem pensar — Reels Store" />
+  <meta property="og:description" content="Feed vertical em tela cheia com achados, vídeos e compra rápida." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://JeanGhoulL456.github.io/Compre-sem-pensar/" />
+  <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
-      --bg: #0b1220;
-      --card: #121c30;
-      --card-2: #17243d;
-      --text: #e6edf7;
-      --muted: #9fb0c8;
-      --green: #16a34a;
-      --green-hover: #15803d;
-      --blue: #38bdf8;
-      --amber: #f59e0b;
-      --border: rgba(255, 255, 255, 0.09);
+      --bg: #070709;
+      --panel: #121216;
+      --panel-2: #1a1a21;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #ff6a00;
+      --accent-2: #ff9e44;
+      --glass: rgba(14, 14, 18, 0.62);
+      --border: rgba(255, 255, 255, 0.14);
+      --radius: 16px;
     }
 
     * {
       box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      margin: 0;
+    html, body {
+      height: 100%;
       background: var(--bg);
       color: var(--text);
-      padding: 20px 16px 120px;
-      max-width: 780px;
-      margin-inline: auto;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
     }
 
-    header {
+    /* Topo fixo com marca, categorias e sacola */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      background: linear-gradient(to bottom, rgba(5, 5, 8, 0.85), rgba(5, 5, 8, 0.35) 68%, transparent);
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    h1 {
-      margin: 0 0 4px;
-      font-size: 28px;
-      letter-spacing: -0.02em;
-    }
-
-    .sub {
-      color: var(--muted);
-      margin: 0;
-      font-size: 14px;
-    }
-
-    .btn-ghost {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .controls {
-      display: grid;
+      flex-direction: column;
       gap: 10px;
-      margin-bottom: 16px;
+      pointer-events: none;
     }
 
-    .search {
-      width: 100%;
-      background: var(--card);
-      color: var(--text);
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px rgba(255, 106, 0, 0.8);
+    }
+
+    .brand {
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .pill-btn {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 15px;
-      outline: none;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
     }
 
-    .search:focus {
-      border-color: var(--blue);
+    .pill-btn:active { transform: scale(0.96); }
+    .pill-btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #09090b;
+      border: none;
     }
 
-    .filters {
+    .cats {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      scrollbar-width: none;
+      pointer-events: auto;
+      padding-bottom: 2px;
     }
+    .cats::-webkit-scrollbar { display: none; }
 
-    .chip {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--border);
+    .cat-chip {
+      flex: 0 0 auto;
+      padding: 5px 12px;
       border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .chip.active {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--blue);
-      border-color: rgba(56, 189, 248, 0.45);
-    }
-
-    .card {
-      display: grid;
-      grid-template-columns: 126px 1fr auto;
-      gap: 14px;
-      align-items: start;
-      background: var(--card);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e4e4e7;
+      background: rgba(18, 18, 24, 0.65);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 12px;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
     }
 
-    .gallery {
+    .cat-chip.active {
+      background: #fafafa;
+      color: #09090b;
+      border-color: #fafafa;
+    }
+
+    /* Feed vertical Reels */
+    .feed {
+      height: 100dvh;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+    }
+    .feed::-webkit-scrollbar { display: none; }
+
+    .reel {
+      position: relative;
+      height: 100dvh;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      background: #0e0e12;
+    }
+
+    .reel-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .reel-gradient {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(4, 4, 7, 0.94) 0%, rgba(4, 4, 7, 0.25) 44%, rgba(4, 4, 7, 0.48) 100%);
+      pointer-events: none;
+    }
+
+    /* Coração gigante no duplo toque */
+    .heart-burst {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.4);
+      font-size: 5.5rem;
+      color: #ff4d6d;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 25;
+      transition: transform 0.28s cubic-bezier(0.2, 1.3, 0.4, 1), opacity 0.35s ease;
+    }
+    .heart-burst.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.15);
+    }
+
+    /* Indicador de posição à direita no topo */
+    .reel-counter {
+      position: absolute;
+      top: calc(108px + env(safe-area-inset-top));
+      right: 14px;
+      z-index: 15;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Conteúdo inferior */
+    .reel-info {
+      position: relative;
+      z-index: 15;
+      width: calc(100% - 78px);
+      padding: 0 14px calc(24px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 9px;
     }
 
-    .thumb-main {
-      width: 126px;
-      height: 106px;
-      border-radius: 12px;
-      object-fit: cover;
-      background: var(--card-2);
-      cursor: zoom-in;
-      display: block;
-    }
-
-    .thumbs-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-    }
-
-    .thumb-mini {
-      width: 100%;
-      height: 30px;
-      border-radius: 6px;
-      object-fit: cover;
-      border: 1px solid transparent;
-      background: var(--card-2);
-      cursor: pointer;
-      opacity: 0.72;
-    }
-
-    .thumb-mini.active {
-      opacity: 1;
-      border-color: var(--blue);
-    }
-
-    .meta-top {
+    .badges {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
       align-items: center;
-      margin-bottom: 5px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
-    .badge {
-      font-size: 11px;
-      color: var(--blue);
-      background: rgba(56, 189, 248, 0.12);
+    .tag {
+      padding: 4px 10px;
       border-radius: 999px;
-      padding: 2px 8px;
-      font-weight: 600;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(255, 106, 0, 0.22);
+      border: 1px solid rgba(255, 106, 0, 0.6);
+      color: #ffc299;
     }
 
-    .origin {
-      font-size: 11px;
-      color: var(--amber);
-      background: rgba(245, 158, 11, 0.14);
+    .badge-muted {
+      padding: 4px 9px;
       border-radius: 999px;
-      padding: 2px 8px;
+      font-size: 0.72rem;
       font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e4e4e7;
     }
 
     .title {
-      font-weight: 700;
-      font-size: 16px;
+      font-size: 1.38rem;
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
     }
 
     .desc {
-      color: var(--muted);
-      font-size: 13px;
-      margin: 4px 0 8px;
+      font-size: 0.9rem;
+      color: #e4e4e7;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
-    .price-row {
+    .buy-row {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .price-box {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 102px;
+    }
+
+    .price-old {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-decoration: line-through;
     }
 
     .price {
-      color: #4ade80;
-      font-weight: 800;
-      font-size: 16px;
-    }
-
-    .link-ext {
-      color: var(--blue);
-      font-size: 12px;
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .actions {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      align-items: flex-end;
-    }
-
-    .btn-add {
-      background: var(--green);
+      font-size: 1.05rem;
+      font-weight: 900;
       color: #fff;
-      border: 0;
-      border-radius: 999px;
-      padding: 10px 16px;
+    }
+
+    .btn-buy {
+      flex: 1;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #09090b;
+      border: none;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .btn-buy:active { transform: scale(0.97); }
+
+    .btn-details {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 0 12px;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .btn-add:hover {
-      background: var(--green-hover);
+    /* Barra lateral de ações */
+    .actions {
+      position: absolute;
+      right: 10px;
+      bottom: calc(26px + env(safe-area-inset-bottom));
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
     }
 
-    .btn-view {
-      background: var(--card-2);
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
       cursor: pointer;
+      font-size: 0.74rem;
+      font-weight: 700;
     }
 
-    .qty-row {
+    .action-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.18rem;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .action-btn:active .action-circle { transform: scale(0.92); }
+    .action-btn.active .action-circle {
+      background: rgba(255, 106, 0, 0.28);
+      border-color: var(--accent);
+    }
+
+    /* Barra de progresso inferior do reel atual */
+    .progress-track {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.14);
+      z-index: 45;
+      pointer-events: none;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(96px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      z-index: 70;
+      background: #18181f;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modais (Sacola e Detalhes) */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+    }
+    .modal.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-height: 82dvh;
+      background: var(--panel);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border-top: 1px solid var(--border);
+      padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .qty-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 13px;
+      gap: 8px;
     }
 
     .qty-btn {
@@ -264,449 +464,245 @@
       height: 28px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--card-2);
+      background: var(--panel-2);
       color: var(--text);
-      cursor: pointer;
-      font-weight: 700;
-    }
-
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 36px 16px;
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: 16px;
-    }
-
-    .bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(11, 18, 32, 0.96);
-      border-top: 1px solid var(--border);
-      backdrop-filter: blur(10px);
-      z-index: 30;
-    }
-
-    .bar-inner {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .bar-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn-clear {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-pix {
-      background: var(--blue);
-      color: #061322;
-      border: 0;
-      border-radius: 12px;
-      padding: 12px 18px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.76);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
-
-    .modal-backdrop.open {
+    .checkout-bar {
+      margin-top: 14px;
       display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 500px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-    }
-
-    .modal-hero {
-      width: 100%;
-      height: 250px;
-      object-fit: cover;
-      border-radius: 14px;
-      background: var(--card-2);
-      margin-bottom: 10px;
-    }
-
-    .modal-thumbs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .modal-thumbs img {
-      width: 100%;
-      height: 68px;
-      object-fit: cover;
-      border-radius: 10px;
-      cursor: pointer;
-      border: 2px solid transparent;
-    }
-
-    .modal-thumbs img.active {
-      border-color: var(--blue);
-    }
-
-    .pix-meta {
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      margin: 10px 0;
-    }
-
-    .pix-box {
-      background: #090f1b;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      word-break: break-all;
-      margin: 10px 0 12px;
-    }
-
-    .summary-list {
-      margin: 10px 0 12px;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      gap: 6px;
-      font-size: 14px;
-    }
-
-    .summary-item {
-      display: flex;
-      justify-content: space-between;
-      color: var(--muted);
-    }
-
-    .modal-actions {
-      display: flex;
+      flex-direction: column;
       gap: 10px;
-      margin-top: 10px;
     }
 
-    .btn-sec {
-      flex: 1;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px;
-      font-weight: 700;
-      cursor: pointer;
+    .specs-list {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0 16px;
+      font-size: 0.9rem;
+      color: #e4e4e7;
     }
 
-    .btn-confirm {
-      flex: 1;
-      background: var(--green);
-      color: #fff;
-      border: 0;
-      border-radius: 12px;
-      padding: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .status-msg {
-      margin-top: 10px;
-      font-size: 13px;
-      color: #4ade80;
-      min-height: 18px;
-    }
-
-    .order-card {
-      background: #090f1b;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    .spec-item {
       padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 13px;
-    }
-
-    @media (max-width: 560px) {
-      .card {
-        grid-template-columns: 104px 1fr;
-      }
-      .actions {
-        grid-column: 1 / -1;
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .thumb-main {
-        width: 104px;
-        height: 92px;
-      }
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
     }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Compre sem pensar</h1>
-      <p class="sub">Achados com várias fotos, carrinho salvo e Pix direto</p>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand-wrap">
+        <span class="brand-dot"></span>
+        <span class="brand">Compre sem pensar</span>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" id="muteBtn" type="button" aria-label="Alternar som">🔇 Mudo</button>
+        <button class="pill-btn" id="openCartBtn" type="button">Sacola (0)</button>
+      </div>
     </div>
-    <button class="btn-ghost" id="open-orders" type="button">Pedidos (0)</button>
+    <nav class="cats" id="cats" aria-label="Categorias"></nav>
   </header>
 
-  <section class="controls">
-    <input class="search" id="search" type="search" placeholder="Buscar fone, cabo, lâmpada, suporte, mochila..." />
-    <div class="filters" id="filters"></div>
-  </section>
+  <main class="feed" id="feed" aria-label="Feed de produtos estilo Reels"></main>
 
-  <main id="catalog"></main>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
 
-  <div class="bar">
-    <div class="bar-inner">
-      <div>
-        <div id="cart-count" style="font-weight:700;">0 itens</div>
-        <div id="cart-total" style="color:var(--muted);font-size:13px;">Total: R$ 0,00</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal Sacola -->
+  <div class="modal" id="cartModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Sua sacola</h3>
+        <button class="pill-btn" id="closeCartBtn" type="button">Fechar</button>
       </div>
-      <div class="bar-actions">
-        <button class="btn-clear" id="clear-cart" type="button">Limpar</button>
-        <button class="btn-pix" id="open-pix" type="button">Pagar com Pix</button>
-      </div>
+      <div id="cartItems"></div>
+      <div class="checkout-bar" id="checkoutBar"></div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="gallery-modal" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
-    <div class="modal">
-      <h2 id="gallery-title" style="margin:0 0 8px;"></h2>
-      <img id="gallery-hero" class="modal-hero" alt="" />
-      <div id="gallery-thumbs" class="modal-thumbs"></div>
-      <p id="gallery-desc" style="margin:0 0 8px;color:var(--muted);font-size:14px;"></p>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <span id="gallery-price" class="price"></span>
-        <a id="gallery-link" class="link-ext" target="_blank" rel="noopener noreferrer">Ver referência</a>
+  <!-- Modal Detalhes -->
+  <div class="modal" id="detailModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="detailTitle">Detalhes</h3>
+        <button class="pill-btn" id="closeDetailBtn" type="button">Fechar</button>
       </div>
-      <div class="modal-actions">
-        <button class="btn-confirm" id="gallery-add" type="button">Adicionar ao carrinho</button>
-        <button class="btn-sec" id="close-gallery" type="button">Fechar</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="pix-modal" role="dialog" aria-modal="true" aria-labelledby="pix-title">
-    <div class="modal">
-      <h2 id="pix-title" style="margin:0 0 6px;">Pagamento via Pix</h2>
-      <p style="margin:0;color:var(--muted);font-size:14px;">Copie o código abaixo e cole em Pix Copia e Cola no seu banco:</p>
-      <div class="pix-meta" id="pix-meta"></div>
-      <ul class="summary-list" id="pix-summary"></ul>
-      <div class="pix-box" id="pix-code"></div>
-      <div class="modal-actions">
-        <button class="btn-sec" id="copy-pix" type="button">Copiar código</button>
-        <button class="btn-confirm" id="confirm-pix" type="button">Marcar como enviado</button>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-sec" id="close-pix" type="button">Fechar</button>
-      </div>
-      <div class="status-msg" id="pix-status"></div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="orders-modal" role="dialog" aria-modal="true" aria-labelledby="orders-title">
-    <div class="modal">
-      <h2 id="orders-title" style="margin:0 0 10px;">Pedidos registrados</h2>
-      <div id="orders-list"></div>
-      <div class="modal-actions">
-        <button class="btn-sec" id="close-orders" type="button">Fechar</button>
-      </div>
+      <p id="detailDesc" style="color:#d4d4d8;font-size:0.92rem;line-height:1.45;"></p>
+      <div class="specs-list" id="detailSpecs"></div>
+      <button class="btn-buy" id="detailBuyBtn" type="button" style="width:100%;">Comprar agora</button>
     </div>
   </div>
 
   <script>
-    const STORAGE_CART = "csp_cart_v2";
-    const STORAGE_ORDERS = "csp_orders_v2";
-
-    const PIX_CONFIG = {
-      key: "SUA_CHAVE_PIX_AQUI",
-      merchantName: "COMPRE SEM PENSAR",
-      city: "SAO PAULO"
-    };
-
-    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" viewBox="0 0 240 180"><rect width="240" height="180" fill="#17243d"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#9fb0c8" font-family="sans-serif" font-size="15">Foto indisponível</text></svg>'
-    );
-
-    // Dica: substitua `refUrl` pelos seus links de afiliado (Shopee, AliExpress, Temu) quando quiser.
     const PRODUCTS = [
       {
-        id: "cabo-usbc",
-        name: "Cabo USB-C Trançado 1m",
-        category: "Cabos",
-        origin: "Inspirado em AliExpress",
-        desc: "Carregamento rápido, malha reforçada e ponta de alumínio.",
-        price: 19.90,
-        refUrl: "https://pt.aliexpress.com/",
-        imgs: [
-          "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1616578273461-3a4632180e4d?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=600&q=80"
-        ]
-      },
-      {
-        id: "suporte-cel",
-        name: "Suporte Articulado Celular",
-        category: "Mesa",
-        origin: "Inspirado em Shopee",
-        desc: "Ajuste de ângulo para mesa, cabeceira ou chamadas de vídeo.",
-        price: 24.50,
-        refUrl: "https://shopee.com.br/",
-        imgs: [
-          "https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=600&q=80"
-        ]
-      },
-      {
-        id: "org-cabos",
-        name: "Organizador de Cabos Adesivo",
-        category: "Organização",
-        origin: "Inspirado em Temu",
-        desc: "Kit com 6 presilhas para evitar fios soltos na escrivaninha.",
-        price: 14.00,
-        refUrl: "https://www.temu.com/",
-        imgs: [
-          "https://images.unsplash.com/photo-1616578273461-3a4632180e4d?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80"
-        ]
-      },
-      {
-        id: "fone-tws",
-        name: "Fone Bluetooth Sem Fio TWS",
+        id: "fone-pro",
         category: "Áudio",
-        origin: "Inspirado em AliExpress",
-        desc: "Estojo de recarga compacto, pareamento rápido e microfone.",
-        price: 54.90,
-        refUrl: "https://pt.aliexpress.com/",
-        imgs: [
-          "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=600&q=80"
-        ]
+        title: "Fone Bluetooth Bass X",
+        desc: "Graves encorpados, cancelamento passivo e bateria de até 30h pro treino ou transporte.",
+        price: 89.9,
+        oldPrice: 129.9,
+        tag: "Achado do dia",
+        badge: "Envio rápido",
+        likes: 1240,
+        specs: ["Bluetooth 5.3 de baixa latência", "Case com recarga USB-C", "Resistente a suor"],
+        media: { type: "gradient", bg: "radial-gradient(circle at 28% 24%, #ff6a00 0%, #5c1d05 46%, #070709 100%)" }
       },
       {
-        id: "mini-lampada",
-        name: "Luminária LED USB para Setup",
-        category: "Iluminação",
-        origin: "Inspirado em Shopee",
-        desc: "Luz suave sem reflexo na tela para estudar ou jogar à noite.",
-        price: 32.90,
-        refUrl: "https://shopee.com.br/",
-        imgs: [
-          "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1534073828943-f8e82bdf4489?auto=format&fit=crop&w=600&q=80"
-        ]
-      },
-      {
-        id: "mousepad-xl",
-        name: "Mousepad Speed XL Antiderrapante",
-        category: "Mesa",
-        origin: "Inspirado em Temu",
-        desc: "Base emborrachada e bordas costuradas para teclado + mouse.",
-        price: 39.90,
-        refUrl: "https://www.temu.com/",
-        imgs: [
-          "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80"
-        ]
-      },
-      {
-        id: "garrafa-term",
-        name: "Garrafa Térmica Inox 750ml",
+        id: "garrafa-termica",
         category: "Treino",
-        origin: "Inspirado em Shopee",
-        desc: "Mantém água gelada por horas na academia ou no dia a dia.",
-        price: 49.00,
-        refUrl: "https://shopee.com.br/",
-        imgs: [
-          "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1570831739435-66013733ea63?auto=format&fit=crop&w=600&q=80"
-        ]
+        title: "Garrafa Térmica 1L Pro",
+        desc: "Aço inox duplo, tampa antivazamento e água gelada por horas sem suar na mochila.",
+        price: 64.9,
+        oldPrice: 94.9,
+        tag: "Mais pedido",
+        badge: "Top 1 academia",
+        likes: 980,
+        specs: ["Capacidade de 1000 ml", "Livre de BPA", "Alça reforçada"],
+        media: { type: "gradient", bg: "radial-gradient(circle at 72% 28%, #0ea5e9 0%, #082f49 48%, #070709 100%)" }
       },
       {
-        id: "mini-ventilador",
-        name: "Mini Ventilador Portátil USB",
-        category: "Iluminação",
-        origin: "Inspirado em AliExpress",
-        desc: "3 velocidades, silencioso e recarregável para bolso ou mesa.",
-        price: 29.90,
-        refUrl: "https://pt.aliexpress.com/",
-        imgs: [
-          "https://images.unsplash.com/photo-1585336261022-680e295ce3fe?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=600&q=80"
-        ]
+        id: "lampada-led",
+        category: "Setup",
+        title: "Barra LED Setup Gamer",
+        desc: "Iluminação direta na mesa sem reflexo no monitor e ajuste de temperatura de cor.",
+        price: 79.0,
+        oldPrice: 119.0,
+        tag: "Setup",
+        badge: "Edição limitada",
+        likes: 1510,
+        specs: ["3 modos de cor (frio, neutro, quente)", "Alimentação USB 5V", "Fixação sem parafusos"],
+        media: { type: "gradient", bg: "radial-gradient(circle at 52% 20%, #8b5cf6 0%, #2e1065 48%, #070709 100%)" }
       },
       {
-        id: "mochila-urb",
-        name: "Mochila Urbana Porta-Notebook",
-        category: "Organização",
-        origin: "Inspirado em Temu",
-        desc: "Compartimento acolchoado, bolsos laterais e zíper reforçado.",
-        price: 89.90,
-        refUrl: "https://www.temu.com/",
-        imgs: [
-          "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1581605405669-bb4 Relief?auto=format&fit=crop&w=600&q=80".replace(" Relief", "")
-        ]
-      },
-      {
-        id: "straps-treino",
-        name: "Straps / Munhequeiras de Treino",
-        category: "Treino",
-        origin: "Inspirado em Shopee",
-        desc: "Mais firmeza em remadas, barras e levantamentos pesados.",
-        price: 22.90,
-        refUrl: "https://shopee.com.br/",
-        imgs: [
-          "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80",
-          "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=600&q=80"
-        ]
-      },
-      {
-        id: "hub-usb",
-        name:
+        id: "mini-projetor",
+        category: "Casa",
+        title: "Mini Projetor Pocket 4K",
+        desc: "Transforme qualquer parede em tela gigante pra filmes, séries ou partidas com amigos.",
+        price: 219.9,
+        oldPrice: 299.0,
+        tag: "Viral",
+        badge: "Frete grátis",
+        likes: 2310,
+        specs: ["Entrada HDMI + USB + Wi-Fi", "Alto-falante integrado", "Foco manual rápido"],
+        media: { type: "gradient", bg: "radial-gradient(circle at 35% 30%, #ec4899 0%, #500724 48%, #070709 100%)" }
+      }
+    ];
+
+    const STORAGE_KEYS = {
+      cart: "csp_cart_v1",
+      liked: "csp_liked_v1",
+      saved: "csp_saved_v1"
+    };
+
+    const feed = document.getElementById("feed");
+    const catsEl = document.getElementById("cats");
+    const toast = document.getElementById("toast");
+    const progressFill = document.getElementById("progressFill");
+    const muteBtn = document.getElementById("muteBtn");
+    const openCartBtn = document.getElementById("openCartBtn");
+
+    const cartModal = document.getElementById("cartModal");
+    const closeCartBtn = document.getElementById("closeCartBtn");
+    const cartItemsEl = document.getElementById("cartItems");
+    const checkoutBar = document.getElementById("checkoutBar");
+
+    const detailModal = document.getElementById("detailModal");
+    const closeDetailBtn = document.getElementById("closeDetailBtn");
+    const detailTitle = document.getElementById("detailTitle");
+    const detailDesc = document.getElementById("detailDesc");
+    const detailSpecs = document.getElementById("detailSpecs");
+    const detailBuyBtn = document.getElementById("detailBuyBtn");
+
+    let activeCategory = "Tudo";
+    let isMuted = true;
+    let activeReelIndex = 0;
+
+    let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.cart) || "[]");
+    const liked = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.liked) || "[]"));
+    const saved = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.saved) || "[]"));
+
+    function persistState() {
+      localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
+      localStorage.setItem(STORAGE_KEYS.liked, JSON.stringify([...liked]));
+      localStorage.setItem(STORAGE_KEYS.saved, JSON.stringify([...saved]));
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 1850);
+    }
+
+    function formatBRL(value) {
+      return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function getFilteredProducts() {
+      if (activeCategory === "Tudo") return PRODUCTS;
+      return PRODUCTS.filter(p => p.category === activeCategory);
+    }
+
+    function comprar(produtoId) {
+      const prod = PRODUCTS.find(p => p.id === produtoId);
+      if (!prod) return;
+      const existing = cart.find(item => item.id === produtoId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: prod.id, title: prod.title, price: prod.price, qty: 1 });
+      }
+      persistState();
+      updateCartUI();
+      showToast(`Adicionado: ${prod.title}`);
+    }
+
+    function changeQty(produtoId, delta) {
+      const idx = cart.findIndex(item => item.id === produtoId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      persistState();
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      openCartBtn.textContent = `Sacola (${totalQty})`;
+
+      if (!cart.length) {
+        cartItemsEl.innerHTML = `<p style="color:#a1a1aa;font-size:0.9rem;">Sua sacola está vazia. Deslize os Reels e toque em Comprar agora.</p>`;
+        checkoutBar.innerHTML = "";
+        return;
+      }
+
+      const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      cartItemsEl.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:700;">${item.title}</div>
+            <div style="color:#a1a1aa;font-size:0.8rem;">${formatBRL(item.price)} cada</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" type="button" onclick="changeQty('${item.id}', -1)">-</button>
+            <span>${item.qty}</span>
+            <button class="qty-btn" type="button" onclick="changeQty('${item.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      checkoutBar.innerHTML = `
+        <div class="cart-item" style="border-bottom:none;">
+          <strong>Total (${totalQty} ${totalQty === 1 ? "item" : "itens"})</strong>
+          <strong style="font-size:1.08rem;">${formatBRL(totalPrice)}</strong>
+        </div>
+        <button class="btn-buy" type="button" id="f
