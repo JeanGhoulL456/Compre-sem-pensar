@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Compre sem pensar</title>
+  <meta name="description" content="Loja simples de compras seguras a custo baixo para comprar sem pensar." />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131c33;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-text: #052e16;
+      --border: #243252;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 96px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(11, 16, 32, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+    main { padding: 16px; display: grid; gap: 12px; max-width: 720px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .card h2 { margin: 0 0 4px; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    .price { font-weight: 700; margin-top: 6px; color: #86efac; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-add { background: var(--accent); color: var(--accent-text); white-space: nowrap; }
+    .cart-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: #0f172a;
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-pay { background: #38bdf8; color: #082f49; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; width: 100%; max-width: 420px;
+    }
+    code {
+      display: block; background: #0b1020; padding: 10px; border-radius: 8px;
+      word-break: break-all; margin: 10px 0; font-size: 0.8rem;
+    }
+    .btn-close { background: #334155; color: #fff; width: 100%; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Compre sem pensar</h1>
+    <p>Achados rápidos e diretos no celular</p>
+  </header>
+
+  <main id="catalogo"></main>
+
+  <div class="cart-bar">
+    <div>
+      <strong id="resumo">0 itens</strong>
+      <div id="total" style="font-size:0.85rem;color:#94a3b8;">Total: R$ 0,00</div>
+    </div>
+    <button class="btn-pay" id="btnCheckout">Pagar com Pix</button>
+  </div>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h2 style="margin-top:0;">Pix simulado</h2>
+      <p style="font-size:0.9rem;color:#cbd5e1;">Copie o código abaixo para testar o fluxo da loja:</p>
+      <code id="pixCode">00020101021226850014br.gov.bcb.pix...</code>
+      <button class="btn-close" id="btnClose">Fechar</button>
+    </div>
+  </div>
+
+  <script>
+    const produtos = [
+      { id: 1, nome: "Cabo USB-C Trançado 1m", desc: "Carregamento rápido e reforçado", preco: 19.90 },
+      { id: 2, nome: "Suporte Articulado Celular", desc: "Ideal para mesa ou cabeceira", preco: 24.50 },
+      { id: 3, nome: "Organizador de Cabos", desc: "Kit com 6 presilhas adesivas", preco: 14.00 }
+    ];
+    const carrinho = new Map();
+    const catalogo = document.getElementById("catalogo");
+    const resumo = document.getElementById("resumo");
+    const totalEl = document.getElementById("total");
+    const modal = document.getElementById("modal");
+
+    function formatBRL(v) {
+      return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function renderCatalogo() {
+      catalogo.innerHTML = produtos.map(p => `
+        <article class="card">
+          <div>
+            <h2>${p.nome}</h2>
+            <p>${p.desc}</p>
+            <div class="price">${formatBRL(p.preco)}</div>
+          </div>
+          <button class="btn-add" onclick="addItem(${p.id})">Adicionar</button>
+        </article>
+      `).join("");
+    }
+
+    window.addItem = function(id) {
+      const item = produtos.find(p => p.id === id);
+      if (!item) return;
+      const atual = carrinho.get(id) || { ...item, qtd: 0 };
+      atual.qtd += 1;
+      carrinho.set(id, atual);
+      renderResumo();
+    };
+
+    function renderResumo() {
+      let qtd = 0, soma = 0;
+      for (const item of carrinho.values()) {
+        qtd += item.qtd;
+        soma += item.preco * item.qtd;
+      }
+      resumo.textContent = `${qtd} ${qtd === 1 ? "item" : "itens"}`;
+      totalEl.textContent = `Total: ${formatBRL(soma)}`;
+    }
+
+    document.getElementById("btnCheckout").addEventListener("click", () => {
+      let soma = 0;
+      for (const item of carrinho.values()) soma += item.preco * item.qtd;
+      document.getElementById("pixCode").textContent =
+        `COMPRESEMPENSAR|VALOR=${soma.toFixed(2)}|REF=${Date.now()}`;
+      modal.classList.add("open");
+    });
+
+    document.getElementById("btnClose").addEventListener("click", () => {
+      modal.classList.remove("open");
+    });
+
+    renderCatalogo();
+  </script>
+</body>
+</html>
